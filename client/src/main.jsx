@@ -1,0 +1,22 @@
+import React from 'react';
+import ReactDOM from 'react-dom/client';
+import { BrowserRouter } from 'react-router-dom';
+import { AuthProvider } from './context/AuthContext.jsx';
+import { TvModeProvider } from './context/TvModeContext.jsx';
+import { ToastProvider } from './components/Toast.jsx';
+import App from './App.jsx';
+import './index.css';
+
+ReactDOM.createRoot(document.getElementById('root')).render(
+  <React.StrictMode>
+    <BrowserRouter>
+      <AuthProvider>
+        <TvModeProvider>
+          <ToastProvider>
+            <App />
+          </ToastProvider>
+        </TvModeProvider>
+      </AuthProvider>
+    </BrowserRouter>
+  </React.StrictMode>
+);
