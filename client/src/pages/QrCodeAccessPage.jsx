@@ -2,12 +2,17 @@ import React, { useEffect, useState, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import QRCode from 'qrcode';
 import { Search, Printer, Download, RefreshCw, ExternalLink, Copy, Check } from 'lucide-react';
-import api from '../api/client.js';
+import api, { IS_MOCK_MODE } from '../api/client.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import Badge from '../components/Badge.jsx';
 import GhsPictograms from '../components/GhsPictograms.jsx';
 import { useToast } from '../components/Toast.jsx';
 import { extractErrorMessage } from '../utils/format.js';
+
+const buildQrUrl = (token) =>
+  IS_MOCK_MODE
+    ? `${window.location.origin}${window.location.pathname}#/qr/${token}`
+    : `${window.location.origin}/qr/${token}`;
 
 export default function QrCodeAccessPage() {
   const { can, locations, selectedLocationId } = useAuth();
@@ -36,7 +41,7 @@ export default function QrCodeAccessPage() {
       const generated = {};
       await Promise.all(
         list.map(async (chem) => {
-          const url = `${window.location.origin}/qr/${chem.qrCodeToken}`;
+          const url = buildQrUrl(chem.qrCodeToken);
           generated[chem._id] = await QRCode.toDataURL(url, {
             width: 240,
             margin: 1,
@@ -67,7 +72,7 @@ export default function QrCodeAccessPage() {
   };
 
   const handleCopy = async (chem) => {
-    const url = `${window.location.origin}/qr/${chem.qrCodeToken}`;
+    const url = buildQrUrl(chem.qrCodeToken);
     try {
       await navigator.clipboard.writeText(url);
       setCopiedId(chem._id);
