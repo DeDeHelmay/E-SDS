@@ -1,12 +1,8 @@
 import axios from 'axios';
-import { mockAdapter } from './mockApi.js';
-
-export const IS_MOCK_MODE = import.meta.env.VITE_MOCK_MODE === 'true';
 
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || '/api',
+  baseURL: '/api',
   timeout: 20000,
-  ...(IS_MOCK_MODE ? { adapter: mockAdapter } : {}),
 });
 
 api.interceptors.request.use((config) => {
@@ -20,18 +16,10 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    const onLoginOrQr = IS_MOCK_MODE
-      ? window.location.hash.startsWith('#/login') || window.location.hash.startsWith('#/qr/')
-      : window.location.pathname.startsWith('/login') || window.location.pathname.startsWith('/qr/');
-
-    if (error?.response?.status === 401 && !onLoginOrQr) {
+    if (error?.response?.status === 401 && !window.location.pathname.startsWith('/login') && !window.location.pathname.startsWith('/qr/')) {
       localStorage.removeItem('esds_token');
       localStorage.removeItem('esds_user');
-      if (IS_MOCK_MODE) {
-        window.location.hash = '#/login';
-      } else {
-        window.location.href = '/login';
-      }
+      window.location.href = '/login';
     }
     return Promise.reject(error);
   }
